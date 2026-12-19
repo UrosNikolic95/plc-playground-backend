@@ -1,9 +1,13 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
+import { preflightEnv } from './env/env.preflight';
+import { EnvService } from './env/env.service';
 
 async function bootstrap() {
+  preflightEnv();
   const app = await NestFactory.create(AppModule);
+  const env = app.get(EnvService);
   app.setGlobalPrefix('api');
   app.useGlobalPipes(
     new ValidationPipe({
@@ -12,11 +16,7 @@ async function bootstrap() {
       transform: true,
     }),
   );
-  const origins = (process.env.CORS_ORIGIN ?? 'http://localhost:4200')
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
-  app.enableCors({ origin: origins });
-  await app.listen(process.env.PORT ?? 3000);
+  app.enableCors({ origin: env.corsOrigins });
+  await app.listen(env.port);
 }
 void bootstrap();
