@@ -26,10 +26,19 @@ export class SavesService {
 
   async put(userId: string, missionId: string, dto: SaveDto) {
     await this.catalog.requireMission(missionId);
+    const data = await this.clean(dto);
+    // jsonb column: TypeORM's deep-partial type cannot describe free-form part settings.
+    const row = { userId, missionId, data } as QueryDeepPartialEntity<Save>;
+    await this.repo.upsert(row, ['userId', 'missionId']);
+    return { missionId, cost: await this.cost(data) };
+  }
+
+  /** Checks every part exists and keeps only the fields a save holds. */
+  async clean(dto: SaveDto): Promise<SaveData> {
     const prices = await this.catalog.priceMap();
     const unknown = dto.items.find((i) => !prices.has(i.t));
     if (unknown) throw new BadRequestException(`Unknown part "${unknown.t}"`);
-    const data: SaveData = {
+    return {
       items: dto.items.map(({ id, t, x, y, o }) =>
         o ? { id, t, x, y, o } : { id, t, x, y },
       ),
@@ -37,10 +46,6 @@ export class SavesService {
       prog: dto.prog,
       run: dto.run,
     };
-    // jsonb column: TypeORM's deep-partial type cannot describe free-form part settings.
-    const row = { userId, missionId, data } as QueryDeepPartialEntity<Save>;
-    await this.repo.upsert(row, ['userId', 'missionId']);
-    return { missionId, cost: await this.cost(data) };
   }
 
   async remove(userId: string, missionId: string) {
