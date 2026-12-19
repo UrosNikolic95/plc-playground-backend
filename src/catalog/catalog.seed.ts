@@ -480,13 +480,31 @@ export const MISSION_SEED: MissionSeed[] = [
     sortOrder: 3,
   },
   {
+    id: 'm5',
+    name: 'Mission 5: Hardwired emergency stop',
+    budget: 2050,
+    brief:
+      "A PLC can hang with an output stuck on, so an emergency stop must never rely on the program alone. Feed +24 V through E-stop S3 into the spare red distribution block; from there to input I0.2 and to the coil of safety relay K2. Put K2's contact 11–14 between output Q0.0 and contactor coil K1 A1, so hitting the E-stop drops the conveyor even if Q0.0 stays on. Earth the conveyor, keep Start (I0.0) and Stop (I0.1) working, and light red lamp H2 from Q0.2 while the E-stop is pressed.",
+    isExample: false,
+    sortOrder: 4,
+  },
+  {
+    id: 'm6',
+    name: 'Mission 6: Debug a faulty conveyor',
+    budget: 2000,
+    brief:
+      'Debugging. This conveyor was commissioned in a hurry. The ticket says: it will not start, the green lamp never lights, and when it was forced on the belt ran backwards. The safety inspector also flagged it. Design: I0.0 Start (NO), I0.1 Stop (NC), I0.2 E-stop (NC); Q0.0 contactor K1, Q0.1 green lamp H1. Nothing needs adding: find the four faults in the wiring and the program and fix them. In Operate, watch the I/O list while you press buttons, select parts to see their wiring, and read the connection check.',
+    isExample: false,
+    sortOrder: 5,
+  },
+  {
     id: 'free',
     name: 'Free build',
     budget: 0,
     brief:
       'No brief, no budget. Build, wire and program whatever machine you like.',
     isExample: false,
-    sortOrder: 4,
+    sortOrder: 6,
   },
   {
     id: 'ex1',
@@ -495,7 +513,7 @@ export const MISSION_SEED: MissionSeed[] = [
     brief:
       'Finished example. In Operate, press S1 Start: K1 pulls in and the belt runs. S2 Stop or S3 E-stop halts it. The three buttons take +24 V from a terminal row bridged with a red jumper bar. Select any part to see how it is wired.',
     isExample: true,
-    sortOrder: 5,
+    sortOrder: 7,
   },
   {
     id: 'ex2',
@@ -504,7 +522,7 @@ export const MISSION_SEED: MissionSeed[] = [
     brief:
       'Finished example: two tanks joined by two valves. In Operate, turn S1 to I (auto). Y2 empties T2 from its bottom into the top of T1 until low-level switch B1 (20 %) trips; then Y1 empties T1 from its bottom into the top of T2 until high-level switch B2 (80 %) trips, and the cycle repeats. Select a valve to see or change what each end is piped to.',
     isExample: true,
-    sortOrder: 6,
+    sortOrder: 8,
   },
   {
     id: 'ex3',
@@ -513,7 +531,7 @@ export const MISSION_SEED: MissionSeed[] = [
     brief:
       'Finished example. S1 runs the motor forwards through K1, S2 backwards through K2, which swaps two phases. S3 stops. The program interlocks K1 and K2, and limit switches B1 and B2 stop each direction.',
     isExample: true,
-    sortOrder: 7,
+    sortOrder: 9,
   },
   {
     id: 'ex4',
@@ -522,6 +540,6 @@ export const MISSION_SEED: MissionSeed[] = [
     brief:
       'Finished example: pump M1 keeps header tank T2 topped up while consumers draw from it. In Operate, turn S1 to I (auto). When T2 falls below low-level switch B1 (30 %), K1 starts the pump, which sucks from the bottom of storage tank T1 and pushes into the top of T2 until high-level switch B2 (85 %) trips. If T1 drops below B3 (25 %) the pump stops so it never runs dry, and valve Y1 refills T1 until 5 s after B3 is covered again (red lamp H2). Select the pump to see or change its suction, discharge and flow.',
     isExample: true,
-    sortOrder: 8,
+    sortOrder: 10,
   },
 ];
