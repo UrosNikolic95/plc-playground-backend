@@ -1,0 +1,11 @@
+# Used by BuildKit for backend/Dockerfile. Paths are relative to the build
+# context, the folder that holds backend/ and frontend/.
+**/node_modules
+**/dist
+**/.git
+**/.angular
+**/coverage
+**/*.log
+**/.env
+**/.env.*
+*.code-workspace

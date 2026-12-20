@@ -1,13 +1,52 @@
+# PostgreSQL and the app (API + built frontend) on http://localhost:$PORT (default 3000).
+# Settings come from .env next to this file (see .env.example); the database
+# connection is wired here, so DB_HOST and DATABASE_URL in .env are ignored.
+# The frontend repository must be checked out next to this one, in ../frontend.
+#
+#   docker compose up -d --build     everything
+#   docker compose up -d db          only the database, for `npm run start:dev`
+#
+# The project name is fixed: the folder is called "backend", the same as other
+# projects' folders, and compose would otherwise take over their containers.
+name: plc-playground
+
 services:
   db:
     image: postgres:17
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: plc
-      POSTGRES_PASSWORD: plc
-      POSTGRES_DB: plc_playground
+      POSTGRES_USER: ${DB_USER:-plc}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-plc}
+      POSTGRES_DB: ${DB_NAME:-plc_playground}
+      POSTGRES_INITDB_ARGS: --encoding=UTF8
+    # Published on the host at DB_PORT, where `npm run start:dev` looks for it.
     ports:
-      - '5432:5432'
+      - '127.0.0.1:${DB_PORT:-5432}:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+      args:
+        PORT: ${PORT:-3000}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: ''
+      DB_HOST: db
+      DB_PORT: '5432'
+    ports:
+      - '127.0.0.1:${PORT:-3000}:${PORT:-3000}'
+
 volumes:
   pgdata:
