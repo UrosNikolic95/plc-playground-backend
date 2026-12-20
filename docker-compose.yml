@@ -1,7 +1,7 @@
-# PostgreSQL and the app (API + built frontend) on http://localhost:$PORT (default 3000).
+# PostgreSQL and the API on http://localhost:$PORT/api (default port 3000).
 # Settings come from .env next to this file (see .env.example); the database
 # connection is wired here, so DB_HOST and DATABASE_URL in .env are ignored.
-# The frontend repository must be checked out next to this one, in ../frontend.
+# The frontend is not served from here: nginx serves its build and forwards /api.
 #
 #   docker compose up -d --build     everything
 #   docker compose up -d db          only the database, for `npm run start:dev`
@@ -32,8 +32,7 @@ services:
 
   app:
     build:
-      context: ..
-      dockerfile: backend/Dockerfile
+      context: .
       args:
         PORT: ${PORT:-3000}
     restart: unless-stopped

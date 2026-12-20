@@ -46,18 +46,18 @@ switch to `DB_SYNC=false`: start from an empty database instead.
 `docker compose up -d --build` runs two containers:
 
 - `db`: PostgreSQL 17, data in the `pgdata` volume, reachable from the host on `127.0.0.1:$DB_PORT` (default 5432).
-- `app`: one image, built by `Dockerfile`, with the API and the built Angular frontend, on `127.0.0.1:$PORT` (`PORT` from `.env`, default 3000).
-  The API is under `/api`; every other path serves the frontend (`index.html` for client-side routes).
+- `app`: the API, built by `Dockerfile`, under `/api` on `127.0.0.1:$PORT` (`PORT` from `.env`, default 3000).
 
-The image is built from the folder above this one, so the frontend repository must be checked out next to
-this one as `../frontend`. The app reads its settings from `.env`. Compose points it at the `db` container,
+The frontend is not part of the image. On a server, build it in the frontend repository (`npm ci && npm run build`)
+and let the web server serve `dist/plc-playground/browser` (with `index.html` as the fallback for client-side
+routes) and forward `/api` to `127.0.0.1:$PORT`. The app reads its settings from `.env`. Compose points it at the `db` container,
 so `DB_HOST` and `DATABASE_URL` in `.env` are ignored, and the database container is created with
 `DB_USER`, `DB_PASSWORD` and `DB_NAME`. Postgres applies those only when the volume is new. To change the
 password later, change it in Postgres too.
 
 For a server, set `NODE_ENV=production`, `APP_URL` and `CORS_ORIGIN` to the public address, SMTP and a
-real `JWT_SECRET`, leave `DB_SYNC` off (migrations then run on start), and put a reverse proxy with HTTPS
-(e.g. nginx → `127.0.0.1:$PORT`) in front.
+real `JWT_SECRET`, leave `DB_SYNC` off (migrations then run on start), and put a web server with HTTPS
+in front (e.g. nginx: the frontend build as static files, `/api` → `127.0.0.1:$PORT`).
 
 ## Configuration
 
