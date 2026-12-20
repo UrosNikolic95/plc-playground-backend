@@ -6,7 +6,7 @@ NestJS + TypeORM + PostgreSQL API for the PLC cabinet builder game.
 
 ```bash
 cp .env.example .env        # then set JWT_SECRET and the DB_* values
-docker compose up -d        # optional: a PostgreSQL 17 on :5432 (plc/plc, db plc_playground)
+docker compose up -d db     # optional: a PostgreSQL 17 on :5432 (plc/plc, db plc_playground)
 npm install
 npm run start:dev           # http://localhost:3000/api
 ```
@@ -15,10 +15,49 @@ The database must use **UTF-8** encoding (part descriptions contain characters s
 On Windows a database created with the default locale may be `WIN1252`; create it with
 `CREATE DATABASE plc_playground ENCODING 'UTF8' TEMPLATE template0;`.
 
-`DB_SYNC=true` lets TypeORM create and update the tables from the entities. Turn it off in production
-and manage the schema with migrations.
-
 On start the `parts` and `missions` tables are upserted from `src/catalog/catalog.seed.ts`.
+
+## Database schema and migrations
+
+- `DB_SYNC=true` (development default): TypeORM creates and changes the tables straight from the entities.
+  Migrations are not run.
+- `DB_SYNC=false` (production default): the schema comes only from the migrations in
+  `src/database/migrations`. Pending ones run automatically when the app starts, each in a transaction.
+
+After changing an entity, generate a migration against a database that is up to date with the
+existing migrations (one with `DB_SYNC=false`, not a synced development database), review it and commit it:
+
+```bash
+npm run migration:generate -- src/database/migrations/AddSomething
+npm run migration:show                    # [X] applied, [ ] pending
+npm run migration:run                     # apply now instead of on the next start
+npm run migration:revert                  # undo the last one
+npm run migration:create -- src/database/migrations/Manual   # empty one for hand-written SQL / data
+```
+
+These scripts build first and use `src/database/data-source.ts`, which reads the same `.env`. Inside the
+Docker image: `docker compose exec app npx typeorm -d dist/database/data-source.js migration:show`.
+
+A database created with `DB_SYNC=true` has the tables but no record of the migrations, so it cannot simply
+switch to `DB_SYNC=false`: start from an empty database instead.
+
+## Docker
+
+`docker compose up -d --build` runs two containers:
+
+- `db`: PostgreSQL 17, data in the `pgdata` volume, reachable from the host on `127.0.0.1:$DB_PORT` (default 5432).
+- `app`: one image, built by `Dockerfile`, with the API and the built Angular frontend, on `127.0.0.1:$PORT` (`PORT` from `.env`, default 3000).
+  The API is under `/api`; every other path serves the frontend (`index.html` for client-side routes).
+
+The image is built from the folder above this one, so the frontend repository must be checked out next to
+this one as `../frontend`. The app reads its settings from `.env`. Compose points it at the `db` container,
+so `DB_HOST` and `DATABASE_URL` in `.env` are ignored, and the database container is created with
+`DB_USER`, `DB_PASSWORD` and `DB_NAME`. Postgres applies those only when the volume is new. To change the
+password later, change it in Postgres too.
+
+For a server, set `NODE_ENV=production`, `APP_URL` and `CORS_ORIGIN` to the public address, SMTP and a
+real `JWT_SECRET`, leave `DB_SYNC` off (migrations then run on start), and put a reverse proxy with HTTPS
+(e.g. nginx → `127.0.0.1:$PORT`) in front.
 
 ## Configuration
 

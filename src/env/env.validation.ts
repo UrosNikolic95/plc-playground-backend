@@ -202,7 +202,7 @@ export function validateEnv(raw: Record<string, unknown>): EnvResult {
   const DB_SYNC = bool('DB_SYNC', !prod);
   if (prod && DB_SYNC)
     warnings.push(
-      'DB_SYNC is on in production: TypeORM may alter or drop columns when entities change. Prefer migrations.',
+      'DB_SYNC is on in production: TypeORM may alter or drop columns when entities change, and migrations are not run. Turn it off.',
     );
 
   // ---------- auth ----------

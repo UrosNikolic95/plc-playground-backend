@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { TypeOrmModuleOptions } from '@nestjs/typeorm';
+import { MIGRATIONS } from '../database/migration-paths';
 import type { Env } from './env.validation';
 
 export interface SmtpSettings {
@@ -48,7 +49,11 @@ export class EnvService {
             password: this.get('DB_PASSWORD'),
             database: this.get('DB_NAME'),
           }),
+      // Either the entities shape the schema (development) or the
+      // migrations do, applied on start (production).
       synchronize: this.get('DB_SYNC'),
+      migrations: MIGRATIONS,
+      migrationsRun: !this.get('DB_SYNC'),
     };
   }
 
