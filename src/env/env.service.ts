@@ -57,6 +57,13 @@ export class EnvService {
     };
   }
 
+  /** Whether the account with this email may review suggestions (DEVELOPER_EMAILS). */
+  isDeveloper(email: string | null) {
+    return (
+      !!email && this.get('DEVELOPER_EMAILS').includes(email.toLowerCase())
+    );
+  }
+
   get jwt() {
     return {
       secret: this.get('JWT_SECRET'),

@@ -15,7 +15,7 @@ interface JwtPayload {
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
-    env: EnvService,
+    private readonly env: EnvService,
     private readonly users: UsersService,
   ) {
     super({
@@ -34,6 +34,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       (payload.ver ?? 0) !== user.tokenVersion
     )
       throw new UnauthorizedException();
-    return { id: user.id, username: user.username };
+    return {
+      id: user.id,
+      username: user.username,
+      isDeveloper: this.env.isDeveloper(user.email),
+    };
   }
 }

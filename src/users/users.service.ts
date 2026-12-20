@@ -1,6 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { EnvService } from '../env/env.service';
 import { User } from './user.entity';
 
 export interface PublicUser {
@@ -8,12 +9,15 @@ export interface PublicUser {
   username: string;
   email: string | null;
   currentMissionId: string;
+  /** May review suggestions; shows the "Review suggestions" button. */
+  isDeveloper: boolean;
 }
 
 @Injectable()
 export class UsersService {
   constructor(
     @InjectRepository(User) private readonly repo: Repository<User>,
+    private readonly env: EnvService,
   ) {}
 
   findByUsername(username: string) {
@@ -64,12 +68,13 @@ export class UsersService {
     return this.findById(id);
   }
 
-  static toPublic(u: User): PublicUser {
+  toPublic(u: User): PublicUser {
     return {
       id: u.id,
       username: u.username,
       email: u.email,
       currentMissionId: u.currentMissionId,
+      isDeveloper: this.env.isDeveloper(u.email),
     };
   }
 }

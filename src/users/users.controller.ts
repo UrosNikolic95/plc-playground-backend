@@ -15,13 +15,13 @@ export class UsersController {
 
   @Get('me')
   async me(@CurrentUser() u: AuthUser) {
-    return UsersService.toPublic(await this.users.findById(u.id));
+    return this.users.toPublic(await this.users.findById(u.id));
   }
 
   @Patch('me')
   async update(@CurrentUser() u: AuthUser, @Body() dto: UpdateMeDto) {
     await this.catalog.requireMission(dto.currentMissionId);
-    return UsersService.toPublic(
+    return this.users.toPublic(
       await this.users.setCurrentMission(u.id, dto.currentMissionId),
     );
   }

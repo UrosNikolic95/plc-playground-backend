@@ -89,6 +89,14 @@ Code reads settings through the typed `EnvService` (`env.database`, `env.jwt`, `
 | GET/PUT/DELETE | `/saves/:missionId` | JWT | One save: `{items, wires, prog, run}` (validated; unknown parts rejected) |
 | GET | `/progress` | JWT | Best stars and cost per mission |
 | POST | `/progress/:missionId/pass` | JWT | Records a passed inspection. Cost and stars are computed on the server from the stored save and catalog prices (3★ within budget, 2★ up to 20 % over, else 1★). |
+| POST | `/suggestions` | JWT | `{text}` (5–2000 characters): a suggestion for the developer. 10 an hour per client. |
+| GET | `/suggestions/mine` | JWT | The player's own suggestions (newest 50) with their status |
+| GET | `/suggestions` | developer | Every suggestion, newest first, with the sender's username |
+| PATCH | `/suggestions/:id` | developer | `{status}`: `new`, `planned`, `done` or `declined` |
+| DELETE | `/suggestions/:id` | developer | Deletes a suggestion |
+
+"developer" means a JWT for an account whose email is in `DEVELOPER_EMAILS` (comma-separated, in `.env`);
+`/users/me` and the login session report it as `isDeveloper`. Without the setting nobody can review suggestions.
 
 ## Accounts and email
 
@@ -102,4 +110,4 @@ Code reads settings through the typed `EnvService` (`env.database`, `env.jwt`, `
 
 ## Tables
 
-`users`, `user_tokens`, `parts`, `missions`, `saves` (jsonb layout per user and mission), `progress`.
+`users`, `user_tokens`, `parts`, `missions`, `saves` (jsonb layout per user and mission), `progress`, `workspaces`, `suggestions`.

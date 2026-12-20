@@ -8,6 +8,7 @@ import { EnvService } from './env/env.service';
 import { ProgressModule } from './progress/progress.module';
 import { RankingsModule } from './rankings/rankings.module';
 import { SavesModule } from './saves/saves.module';
+import { SuggestionsModule } from './suggestions/suggestions.module';
 import { UsersModule } from './users/users.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
 
@@ -28,6 +29,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     ProgressModule,
     WorkspacesModule,
     RankingsModule,
+    SuggestionsModule,
   ],
   controllers: [AppController],
 })

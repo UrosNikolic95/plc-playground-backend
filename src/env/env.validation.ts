@@ -32,6 +32,8 @@ export interface Env {
   SMTP_SECURE: boolean;
   SMTP_USER: string | null;
   SMTP_PASSWORD: string | null;
+  /** Lower-case addresses of the accounts that may review suggestions. */
+  DEVELOPER_EMAILS: string[];
 }
 
 export const KNOWN_KEYS: readonly (keyof Env)[] = [
@@ -54,6 +56,7 @@ export const KNOWN_KEYS: readonly (keyof Env)[] = [
   'SMTP_SECURE',
   'SMTP_USER',
   'SMTP_PASSWORD',
+  'DEVELOPER_EMAILS',
 ];
 
 /** Common misspellings, so a wrong name is pointed out instead of silently ignored. */
@@ -76,10 +79,13 @@ const ALIASES: Record<string, keyof Env> = {
   JWT_EXPIRATION: 'JWT_EXPIRES_IN',
   FRONTEND_URL: 'APP_URL',
   CORS_ORIGINS: 'CORS_ORIGIN',
+  DEVELOPER_EMAIL: 'DEVELOPER_EMAILS',
+  ADMIN_EMAIL: 'DEVELOPER_EMAILS',
+  ADMIN_EMAILS: 'DEVELOPER_EMAILS',
 };
 
 /** Prefixes this app owns; unknown variables with them are reported. */
-const OWN_PREFIXES = /^(DB|SMTP|MAIL|JWT|APP|CORS)_/;
+const OWN_PREFIXES = /^(DB|SMTP|MAIL|JWT|APP|CORS|DEVELOPER)_/;
 
 /** The placeholder from .env.example. */
 export const PLACEHOLDER_JWT_SECRET = 'change-me-to-a-long-random-string';
@@ -301,6 +307,16 @@ export function validateEnv(raw: Record<string, unknown>): EnvResult {
       'MAIL_FROM must contain an email address, e.g. PLC playground <you@example.com>.',
     );
 
+  // ---------- developers ----------
+  const DEVELOPER_EMAILS = (str('DEVELOPER_EMAILS') ?? '')
+    .split(',')
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  if (DEVELOPER_EMAILS.some((e) => !/^[^\s<>@]+@[^\s<>@]+$/.test(e)))
+    errors.push(
+      'DEVELOPER_EMAILS must be email addresses, comma-separated for several.',
+    );
+
   // ---------- misspelled or unknown names ----------
   for (const k of Object.keys(raw)) {
     if ((KNOWN_KEYS as readonly string[]).includes(k)) continue;
@@ -332,6 +348,7 @@ export function validateEnv(raw: Record<string, unknown>): EnvResult {
       SMTP_SECURE,
       SMTP_USER,
       SMTP_PASSWORD,
+      DEVELOPER_EMAILS,
     },
     warnings,
   };

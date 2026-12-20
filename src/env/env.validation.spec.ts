@@ -49,6 +49,27 @@ describe('validateEnv', () => {
     expect(env.APP_URL).toBe('https://play.test');
   });
 
+  describe('DEVELOPER_EMAILS', () => {
+    it('is empty by default and lower-cases a comma-separated list', () => {
+      expect(validateEnv(base).env.DEVELOPER_EMAILS).toEqual([]);
+      expect(
+        validateEnv({
+          ...base,
+          DEVELOPER_EMAILS: ' Dev@Example.com, b@x.test ',
+        }).env.DEVELOPER_EMAILS,
+      ).toEqual(['dev@example.com', 'b@x.test']);
+    });
+
+    it('rejects something that is not an address and points out ADMIN_EMAILS', () => {
+      expect(problems({ ...base, DEVELOPER_EMAILS: 'me' })).toEqual([
+        'DEVELOPER_EMAILS must be email addresses, comma-separated for several.',
+      ]);
+      expect(
+        validateEnv({ ...base, ADMIN_EMAILS: 'a@b.c' }).warnings,
+      ).toContain('ADMIN_EMAILS is not used; did you mean DEVELOPER_EMAILS?');
+    });
+  });
+
   it('collects every problem at once', () => {
     expect(
       problems({

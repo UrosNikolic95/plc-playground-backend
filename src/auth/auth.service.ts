@@ -160,7 +160,7 @@ export class AuthService {
         username: user.username,
         ver: user.tokenVersion,
       }),
-      user: UsersService.toPublic(user),
+      user: this.users.toPublic(user),
     };
   }
 }
