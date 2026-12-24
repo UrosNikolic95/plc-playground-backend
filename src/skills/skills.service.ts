@@ -8,7 +8,6 @@ import { In, Repository } from 'typeorm';
 import { CatalogService } from '../catalog/catalog.service';
 import { Progress } from '../progress/progress.entity';
 import type { SaveData } from '../saves/save.entity';
-import { SavesService } from '../saves/saves.service';
 import { User } from '../users/user.entity';
 import { UsersService } from '../users/users.service';
 import { Workspace } from '../workspaces/workspace.entity';
@@ -29,7 +28,6 @@ export interface ShownWorkspace {
   id: string;
   name: string;
   passesChecks: boolean;
-  cost: number;
   data: SaveData;
 }
 
@@ -60,7 +58,6 @@ export class SkillsService {
     private readonly progress: Repository<Progress>,
     private readonly users: UsersService,
     private readonly catalog: CatalogService,
-    private readonly saves: SavesService,
   ) {}
 
   /** The player's own page, public or not; names are empty until first saved. */
@@ -125,15 +122,12 @@ export class SkillsService {
       }),
       missionTotal: missions.length,
       passingWorkspaces,
-      workspaces: await Promise.all(
-        shown.map(async ({ id, name, passesChecks, data }) => ({
-          id,
-          name,
-          passesChecks,
-          cost: await this.saves.cost(data),
-          data,
-        })),
-      ),
+      workspaces: shown.map(({ id, name, passesChecks, data }) => ({
+        id,
+        name,
+        passesChecks,
+        data,
+      })),
     };
   }
 

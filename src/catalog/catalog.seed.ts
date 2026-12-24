@@ -502,7 +502,7 @@ export const MISSION_SEED: MissionSeed[] = [
     name: 'Free build',
     budget: 0,
     brief:
-      'No brief, no budget. Build, wire and program whatever machine you like.',
+      'No budget and no set task: build, wire and program whatever machine you like. To pass inspection it needs a PLC cabinet and at least one machine, properly wired together.',
     isExample: false,
     sortOrder: 6,
   },
