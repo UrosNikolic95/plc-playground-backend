@@ -94,6 +94,9 @@ Code reads settings through the typed `EnvService` (`env.database`, `env.jwt`, `
 | GET | `/suggestions` | developer | Every suggestion, newest first, with the sender's username |
 | PATCH | `/suggestions/:id` | developer | `{status}`: `new`, `planned`, `done` or `declined` |
 | DELETE | `/suggestions/:id` | developer | Deletes a suggestion |
+| GET | `/skills/me` | JWT | `{isPublic, page}`: the player's own skills page, public or not |
+| PUT | `/skills/me` | JWT | `{firstName, lastName, isPublic, workspaceIds}`: up to 6 of their own non-empty workspaces, in display order |
+| GET | `/skills/:username` | – | A public skills page: name, solved missions, number of workspaces passing every check, and the chosen workspaces with their builds. 404 while it is private. |
 
 "developer" means a JWT for an account whose email is in `DEVELOPER_EMAILS` (comma-separated, in `.env`);
 `/users/me` and the login session report it as `isDeveloper`. Without the setting nobody can review suggestions.
@@ -110,4 +113,4 @@ Code reads settings through the typed `EnvService` (`env.database`, `env.jwt`, `
 
 ## Tables
 
-`users`, `user_tokens`, `parts`, `missions`, `saves` (jsonb layout per user and mission), `progress`, `workspaces`, `suggestions`.
+`users`, `user_tokens`, `parts`, `missions`, `saves` (jsonb layout per user and mission), `progress`, `workspaces`, `suggestions`, `skill_profiles`.
