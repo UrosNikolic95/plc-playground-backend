@@ -40,6 +40,11 @@ export class SavedItemDto {
   @IsOptional()
   @IsObject()
   o?: Record<string, unknown>;
+
+  /** Kept only in debugging missions. */
+  @IsOptional()
+  @IsBoolean()
+  broken?: boolean;
 }
 
 export class SavedWireDto {
@@ -60,6 +65,11 @@ export class SavedWireDto {
   @Min(0)
   @Max(6)
   c!: number;
+
+  /** Kept only in debugging missions. */
+  @IsOptional()
+  @IsBoolean()
+  burnt?: boolean;
 }
 
 export class SaveDto {

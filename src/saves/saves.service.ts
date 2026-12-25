@@ -33,16 +33,30 @@ export class SavesService {
     return { missionId };
   }
 
-  /** Checks every part exists and keeps only the fields a save holds. */
-  async clean(dto: SaveDto): Promise<SaveData> {
+  /**
+   * Checks every part exists and keeps only the fields a save holds. Faults
+   * (broken parts, burnt wires) are kept only for debugging missions.
+   */
+  async clean(dto: SaveDto, { faults = false } = {}): Promise<SaveData> {
     const types = await this.catalog.partTypes();
     const unknown = dto.items.find((i) => !types.has(i.t));
     if (unknown) throw new BadRequestException(`Unknown part "${unknown.t}"`);
     return {
-      items: dto.items.map(({ id, t, x, y, o }) =>
-        o ? { id, t, x, y, o } : { id, t, x, y },
-      ),
-      wires: dto.wires.map(({ id, a, b, c }) => ({ id, a, b, c })),
+      items: dto.items.map(({ id, t, x, y, o, broken }) => ({
+        id,
+        t,
+        x,
+        y,
+        ...(o && { o }),
+        ...(faults && broken && { broken }),
+      })),
+      wires: dto.wires.map(({ id, a, b, c, burnt }) => ({
+        id,
+        a,
+        b,
+        c,
+        ...(faults && burnt && { burnt }),
+      })),
       prog: dto.prog,
       run: dto.run,
     };

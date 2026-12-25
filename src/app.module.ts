@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AuthModule } from './auth/auth.module';
 import { CatalogModule } from './catalog/catalog.module';
+import { DebugMissionsModule } from './debug-missions/debug-missions.module';
 import { EnvModule } from './env/env.module';
 import { EnvService } from './env/env.service';
 import { ProgressModule } from './progress/progress.module';
@@ -32,6 +33,7 @@ import { WorkspacesModule } from './workspaces/workspaces.module';
     RankingsModule,
     SuggestionsModule,
     SkillsModule,
+    DebugMissionsModule,
   ],
   controllers: [AppController],
 })

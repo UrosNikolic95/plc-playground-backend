@@ -15,6 +15,8 @@ export interface SavedItem {
   x: number;
   y: number;
   o?: Record<string, unknown>;
+  /** Only in debugging missions: the part does not do its job. */
+  broken?: boolean;
 }
 
 export interface SavedWire {
@@ -22,6 +24,8 @@ export interface SavedWire {
   a: string;
   b: string;
   c: number;
+  /** Only in debugging missions: the wire is there but carries nothing. */
+  burnt?: boolean;
 }
 
 /** One mission's layout, wiring, settings, program and RUN/STOP state. */

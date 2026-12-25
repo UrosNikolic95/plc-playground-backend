@@ -97,6 +97,14 @@ Code reads settings through the typed `EnvService` (`env.database`, `env.jwt`, `
 | GET | `/skills/me` | JWT | `{isPublic, page}`: the player's own skills page, public or not |
 | PUT | `/skills/me` | JWT | `{firstName, lastName, isPublic, workspaceIds}`: up to 6 of their own non-empty workspaces, in display order |
 | GET | `/skills/:username` | – | A public skills page: name, solved missions, number of workspaces passing every check, and the chosen workspaces with their builds. 404 while it is private. |
+| GET | `/debug-missions` | – | Debugging missions made by players: title, brief, author, number of faults and of players who solved it |
+| GET | `/debug-missions/:id` | – | One mission with `source` (the working machine) and `data` (the faulty one) |
+| GET | `/debug-missions/sources` | JWT | Every player's workspaces that pass every check, own ones first; `/sources/:id` returns one with its build and `version` |
+| POST | `/debug-missions` | JWT | `{workspaceId, version, title, brief, data}`: publishes a copy of that workspace with faults. Only broken parts and the wiring are taken from `data`. 409 if the workspace changed since. |
+| DELETE | `/debug-missions/:id` | JWT | Its author or the developer |
+| GET | `/debug-missions/solved` | JWT | Ids of the missions the player solved |
+| GET/PUT/DELETE | `/debug-missions/:id/attempt` | JWT | The player's repair so far |
+| POST | `/debug-missions/:id/solve` | JWT | Records the saved repair as solved (checked in the browser; not for the author) |
 
 "developer" means a JWT for an account whose email is in `DEVELOPER_EMAILS` (comma-separated, in `.env`);
 `/users/me` and the login session report it as `isDeveloper`. Without the setting nobody can review suggestions.
@@ -113,4 +121,4 @@ Code reads settings through the typed `EnvService` (`env.database`, `env.jwt`, `
 
 ## Tables
 
-`users`, `user_tokens`, `parts`, `missions`, `saves` (jsonb layout per user and mission), `progress`, `workspaces`, `suggestions`, `skill_profiles`.
+`users`, `user_tokens`, `parts`, `missions`, `saves` (jsonb layout per user and mission), `progress`, `workspaces`, `suggestions`, `skill_profiles`, `debug_missions`, `debug_attempts`.
