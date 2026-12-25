@@ -55,7 +55,7 @@ export class WorkspacesService {
     const ws = await this.require(userId, id);
     ws.data = await this.saves.clean(dto);
     await this.repo.save(ws);
-    return { id, cost: await this.saves.cost(ws.data) };
+    return { id };
   }
 
   /** "Restart from the beginning": back to an empty workspace. */

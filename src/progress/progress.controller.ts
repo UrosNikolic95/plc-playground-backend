@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Get,
   HttpCode,
@@ -8,6 +9,7 @@ import {
 } from '@nestjs/common';
 import { CurrentUser, type AuthUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { PassDto } from './dto/pass.dto';
 import { ProgressService } from './progress.service';
 
 @Controller('progress')
@@ -22,7 +24,11 @@ export class ProgressController {
 
   @Post(':missionId/pass')
   @HttpCode(200)
-  pass(@CurrentUser() u: AuthUser, @Param('missionId') missionId: string) {
-    return this.progress.recordPass(u.id, missionId);
+  pass(
+    @CurrentUser() u: AuthUser,
+    @Param('missionId') missionId: string,
+    @Body() dto: PassDto,
+  ) {
+    return this.progress.recordPass(u.id, missionId, dto.stars);
   }
 }

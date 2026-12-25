@@ -1,6 +1,6 @@
 import { Column, Entity, PrimaryColumn } from 'typeorm';
 
-/** A mission (with a budget) or a finished example. */
+/** A mission or a finished example. */
 @Entity('missions')
 export class Mission {
   @PrimaryColumn({ length: 20 })
@@ -8,10 +8,6 @@ export class Mission {
 
   @Column()
   name!: string;
-
-  /** Budget in euros; 0 means no budget. */
-  @Column({ type: 'int' })
-  budget!: number;
 
   @Column({ type: 'text' })
   brief!: string;

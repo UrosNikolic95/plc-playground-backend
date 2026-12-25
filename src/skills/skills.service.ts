@@ -21,7 +21,6 @@ export interface SolvedMission {
   id: string;
   name: string;
   stars: number;
-  cost: number;
 }
 
 export interface ShownWorkspace {
@@ -118,7 +117,7 @@ export class SkillsService {
       lastName: profile?.lastName ?? '',
       missions: missions.flatMap(({ id, name }) => {
         const p = best.get(id);
-        return p ? [{ id, name, stars: p.stars, cost: p.cost }] : [];
+        return p ? [{ id, name, stars: p.stars }] : [];
       }),
       missionTotal: missions.length,
       passingWorkspaces,

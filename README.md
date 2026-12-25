@@ -84,11 +84,11 @@ Code reads settings through the typed `EnvService` (`env.database`, `env.jwt`, `
 | POST | `/auth/change-password` | JWT | `{currentPassword, newPassword}`: signs out other sessions, returns a new session |
 | GET | `/users/me` | JWT | Current user and the mission they had open |
 | PATCH | `/users/me` | JWT | `{currentMissionId}` |
-| GET | `/catalog` | – | `{parts, missions}`: names, prices, help text, budgets, briefs |
+| GET | `/catalog` | – | `{parts, missions}`: names, help text, briefs |
 | GET | `/saves` | JWT | Every mission's save, keyed by mission id |
 | GET/PUT/DELETE | `/saves/:missionId` | JWT | One save: `{items, wires, prog, run}` (validated; unknown parts rejected) |
-| GET | `/progress` | JWT | Best stars and cost per mission |
-| POST | `/progress/:missionId/pass` | JWT | Records a passed inspection. Cost and stars are computed on the server from the stored save and catalog prices (3★ within budget, 2★ up to 20 % over, else 1★). |
+| GET | `/progress` | JWT | Best stars per mission |
+| POST | `/progress/:missionId/pass` | JWT | `{stars}` (1–3): records a passed inspection of the saved build. The game grades the workmanship with its connection check (3★ nothing to improve, 2★ only warnings, 1★ errors or parts left unwired); only an improvement is kept. |
 | POST | `/suggestions` | JWT | `{text}` (5–2000 characters): a suggestion for the developer. 10 an hour per client. |
 | GET | `/suggestions/mine` | JWT | The player's own suggestions (newest 50) with their status |
 | GET | `/suggestions` | developer | Every suggestion, newest first, with the sender's username |
